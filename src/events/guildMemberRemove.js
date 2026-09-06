@@ -1,7 +1,7 @@
 const store = require('../store/ticketStore');
 const ticketService = require('../services/ticketService');
 const notifyService = require('../services/notifyService');
-const logService = require('../services/logService');
+const archiveService = require('../services/archiveService');
 const embeds = require('../utils/embeds');
 const logger = require('../utils/logger');
 
@@ -25,8 +25,9 @@ module.exports = {
 
         await notifyService.sendClaimantLeftNotice(client, ticket, { name: leaverName });
 
-        await logService.send(
+        await archiveService.postTicketEvent(
           client,
+          ticket,
           embeds.systemEmbed(
             `Claim released on ticket ${embeds.ticketNumberLabel(ticket.number)} (claimant left the server).`
           )

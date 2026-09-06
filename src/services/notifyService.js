@@ -1,7 +1,7 @@
 const store = require('../store/ticketStore');
 const embeds = require('../utils/embeds');
 const transcriptService = require('./transcriptService');
-const logService = require('./logService');
+const archiveService = require('./archiveService');
 const logger = require('../utils/logger');
 
 // Channels the bot deletes for its own reasons (setup rollback). The
@@ -65,16 +65,13 @@ async function archiveDeletedTicket(client, ticket, { reason = 'Channel manually
     : transcriptService.writeArchives(finalTicket);
 
   let notified = false;
+  const user = await client.users.fetch(finalTicket.userId).catch(() => null);
 
-  if (!silent) {
-    const user = await client.users.fetch(finalTicket.userId).catch(() => null);
-
-    if (user) {
-      notified = await user.send({
-        embeds: [embeds.ticketDeletedEmbed({ ticket: finalTicket })],
-        files: [transcriptService.toAttachment(finalTicket, false)]
-      }).then(() => true).catch(() => false);
-    }
+  if (!silent && user) {
+    notified = await user.send({
+      embeds: [embeds.ticketDeletedEmbed({ ticket: finalTicket })],
+      files: [transcriptService.toAttachment(finalTicket, false)]
+    }).then(() => true).catch(() => false);
   }
 
   store.closeTicket(finalTicket.userId, {
@@ -86,13 +83,16 @@ async function archiveDeletedTicket(client, ticket, { reason = 'Channel manually
 
   if (!silent) {
     const cause = reason.replace(/\.$/, '').toLowerCase();
-    await logService.send(
-      client,
-      embeds.systemEmbed(
+    await archiveService.closeTicketPost(client, finalTicket, {
+      userName: user?.username,
+      reason,
+      deleted: true,
+      attachment: transcriptService.toAttachment(finalTicket, true),
+      embed: embeds.systemEmbed(
         `Ticket ${embeds.ticketNumberLabel(finalTicket.number)} (${cause}) — owner ${notified ? 'notified with transcript' : 'could not be reached'}.`,
         embeds.Colors.danger
       )
-    );
+    });
   }
 
   logger.info(

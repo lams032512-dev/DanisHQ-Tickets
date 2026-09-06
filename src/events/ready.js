@@ -4,6 +4,7 @@ const config = require('../config');
 const store = require('../store/ticketStore');
 const ticketService = require('../services/ticketService');
 const notifyService = require('../services/notifyService');
+const archiveService = require('../services/archiveService');
 const logger = require('../utils/logger');
 
 module.exports = {
@@ -16,51 +17,86 @@ module.exports = {
       status: 'online'
     });
 
-    try {
-      const category = await client.channels.fetch(config.categoryId);
-
-      if (!category || category.type !== ChannelType.GuildCategory) {
-        logger.error('CATEGORY_ID does not point to a category channel.');
-        return;
-      }
-
-      logger.info(`ModMail category set to "${category.name}" in guild "${category.guild.name}".`);
-
-      const me = category.guild.members.me;
-
-      if (!me) {
-        logger.warn('Could not resolve the bot member in the ModMail guild.');
-      } else {
-        // Named so the warning is actionable — logging the raw bitfield value
-        // ("16") told nobody which permission to grant.
-        const recommended = [
-          'ManageChannels',
-          'ManageWebhooks',
-          'ManageRoles',
-          'ManageMessages',
-          'ViewChannel',
-          'SendMessages',
-          'ReadMessageHistory'
-        ];
-
-        const missing = recommended.filter(
-          (name) => !me.permissions.has(PermissionsBitField.Flags[name])
-        );
-
-        if (missing.length) {
-          logger.warn(
-            `Bot is missing recommended permission(s): ${missing.join(', ')}. ` +
-            'Ticket creation, webhook relaying or cleanup may fail.'
-          );
-        }
-      }
-
-      await reconcile(client, category);
-    } catch (error) {
-      logger.error('Could not validate configured CATEGORY_ID.', error);
-    }
+    validateArchiveForum(client);
+    await validateCategory(client);
   }
 };
+
+// The forum archive replaces the old log + transcript channels. Startup is
+// the only place all three misconfigurations can be reported clearly:
+// deprecated vars, a non-forum target, or archiving disabled entirely.
+function validateArchiveForum(client) {
+  const deprecated = ['LOG_CHANNEL_ID', 'TRANSCRIPT_CHANNEL_ID']
+    .filter((name) => process.env[name]?.trim());
+
+  for (const name of deprecated) {
+    logger.warn(`${name} is no longer used. Set ARCHIVE_FORUM_ID to a forum channel instead.`);
+  }
+
+  if (!config.archiveForumId) {
+    if (!deprecated.length) {
+      logger.info('ARCHIVE_FORUM_ID is not set; ticket archiving is disabled.');
+    }
+    return;
+  }
+
+  client.channels.fetch(config.archiveForumId).then((forum) => {
+    if (!forum || forum.type !== ChannelType.GuildForum) {
+      logger.error('ARCHIVE_FORUM_ID does not point to a forum channel; archiving is disabled.');
+      return;
+    }
+
+    logger.info(`Archive forum set to "${forum.name}" in guild "${forum.guild.name}".`);
+  }).catch((error) => {
+    logger.error('Could not fetch ARCHIVE_FORUM_ID; archiving is disabled.', error);
+  });
+}
+
+async function validateCategory(client) {
+  try {
+    const category = await client.channels.fetch(config.categoryId);
+
+    if (!category || category.type !== ChannelType.GuildCategory) {
+      logger.error('CATEGORY_ID does not point to a category channel.');
+      return;
+    }
+
+    logger.info(`ModMail category set to "${category.name}" in guild "${category.guild.name}".`);
+
+    const me = category.guild.members.me;
+
+    if (!me) {
+      logger.warn('Could not resolve the bot member in the ModMail guild.');
+    } else {
+      // Named so the warning is actionable — logging the raw bitfield value
+      // ("16") told nobody which permission to grant.
+      const recommended = [
+        'ManageChannels',
+        'ManageWebhooks',
+        'ManageRoles',
+        'ManageMessages',
+        'ViewChannel',
+        'SendMessages',
+        'ReadMessageHistory'
+      ];
+
+      const missing = recommended.filter(
+        (name) => !me.permissions.has(PermissionsBitField.Flags[name])
+      );
+
+      if (missing.length) {
+        logger.warn(
+          `Bot is missing recommended permission(s): ${missing.join(', ')}. ` +
+          'Ticket creation, webhook relaying or cleanup may fail.'
+        );
+      }
+    }
+
+    await reconcile(client, category);
+  } catch (error) {
+    logger.error('Could not validate configured CATEGORY_ID.', error);
+  }
+}
 
 // Repairs state after crashes, restarts AND offline periods:
 //  - deletes ticket channels that have no active ticket (failed deletions)

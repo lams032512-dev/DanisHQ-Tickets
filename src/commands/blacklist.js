@@ -2,7 +2,7 @@ const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 
 const store = require('../store/ticketStore');
 const embeds = require('../utils/embeds');
-const logService = require('../services/logService');
+const archiveService = require('../services/archiveService');
 const { isModerator } = require('../utils/permissions');
 const { truncate } = require('../utils/text');
 
@@ -59,7 +59,7 @@ module.exports = {
 
       await interaction.editReply({ embeds: [embeds.systemEmbed(`⛔ ${target.tag} can no longer contact ModMail.`)] });
 
-      await logService.send(
+      await archiveService.postGlobalEvent(
         interaction.client,
         embeds.systemEmbed(`⛔ ${target.tag} was blacklisted by ${interaction.user.tag}. Reason: ${reason}`, embeds.Colors.danger)
       );
@@ -73,7 +73,7 @@ module.exports = {
 
       await interaction.reply({ embeds: [embeds.systemEmbed(`✅ ${target.tag} can contact ModMail again.`)] });
 
-      await logService.send(
+      await archiveService.postGlobalEvent(
         interaction.client,
         embeds.systemEmbed(`✅ ${target.tag} was removed from the blacklist by ${interaction.user.tag}.`, embeds.Colors.success)
       );

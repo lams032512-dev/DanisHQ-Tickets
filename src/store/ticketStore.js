@@ -28,6 +28,7 @@ const SCHEMA = `
     claimed_by        TEXT,
     anonymous         INTEGER NOT NULL DEFAULT 0,
     header_message_id TEXT,
+    forum_post_id     TEXT,
     created_at        TEXT NOT NULL,
     closed_at         TEXT,
     log               TEXT NOT NULL
@@ -55,6 +56,7 @@ function rowToTicket(row) {
     claimedBy: row.claimed_by,
     anonymous: Boolean(row.anonymous),
     headerMessageId: row.header_message_id,
+    forumPostId: row.forum_post_id ?? null,
     createdAt: row.created_at,
     closedAt: row.closed_at ?? null,
     log: []
@@ -85,8 +87,8 @@ class TicketStore {
 
     this.stmtUpsertTicket = this.db.prepare(`
       INSERT INTO tickets
-        (user_id, channel_id, webhook_id, webhook_token, guild_id, number, claimed_by, anonymous, header_message_id, created_at, closed_at, log)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (user_id, channel_id, webhook_id, webhook_token, guild_id, number, claimed_by, anonymous, header_message_id, forum_post_id, created_at, closed_at, log)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET
         channel_id = excluded.channel_id,
         webhook_id = excluded.webhook_id,
@@ -96,6 +98,7 @@ class TicketStore {
         claimed_by = excluded.claimed_by,
         anonymous = excluded.anonymous,
         header_message_id = excluded.header_message_id,
+        forum_post_id = excluded.forum_post_id,
         created_at = excluded.created_at,
         closed_at = excluded.closed_at,
         log = excluded.log
@@ -106,6 +109,10 @@ class TicketStore {
     this.stmtGetArchive = this.db.prepare('SELECT data FROM archive WHERE number = ?');
     this.stmtSetCounter = this.db.prepare(`
       INSERT INTO meta (key, value) VALUES ('counter', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value
+    `);
+    this.stmtSetMeta = this.db.prepare(`
+      INSERT INTO meta (key, value) VALUES (?, ?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value
     `);
     this.stmtBlacklistUpsert = this.db.prepare(`
@@ -135,6 +142,11 @@ class TicketStore {
     if (!columns.has('closed_at')) {
       this.db.exec('ALTER TABLE tickets ADD COLUMN closed_at TEXT');
       logger.info('Migrated tickets table: added closed_at column.');
+    }
+
+    if (!columns.has('forum_post_id')) {
+      this.db.exec('ALTER TABLE tickets ADD COLUMN forum_post_id TEXT');
+      logger.info('Migrated tickets table: added forum_post_id column.');
     }
   }
 
@@ -194,6 +206,7 @@ class TicketStore {
           raw.claimedBy ?? null,
           raw.anonymous ? 1 : 0,
           raw.headerMessageId ?? null,
+          raw.forumPostId ?? null,
           raw.createdAt ?? new Date().toISOString(),
           raw.closedAt ?? null,
           JSON.stringify(Array.isArray(raw.log) ? raw.log : [])
@@ -238,8 +251,9 @@ class TicketStore {
       record.guildId ?? null,
       record.number,
       record.claimedBy ?? null,
-      record.anonymous ? 1 : 0,
+      record.      anonymous ? 1 : 0,
       record.headerMessageId ?? null,
+      record.forumPostId ?? null,
       record.createdAt,
       record.closedAt ?? null,
       JSON.stringify(record.log)
@@ -276,6 +290,7 @@ class TicketStore {
       claimedBy: null,
       anonymous: false,
       headerMessageId: null,
+      forumPostId: null,
       createdAt: now,
       closedAt: null,
       log: [{ t: now, type: 'system', authorName: 'System', content: 'Ticket opened via DM.' }]
@@ -330,6 +345,7 @@ class TicketStore {
           claimedBy: record.claimedBy,
           anonymous: record.anonymous,
           headerMessageId: record.headerMessageId,
+          forumPostId: record.forumPostId ?? null,
           createdAt: record.createdAt,
           closedAt,
           closedBy: closedBy ?? null,
@@ -364,6 +380,15 @@ class TicketStore {
       logger.error(`Archived ticket #${numeric} has corrupt metadata.`, error);
       return null;
     }
+  }
+
+  getMeta(key) {
+    const row = this.db.prepare('SELECT value FROM meta WHERE key = ?').get(key);
+    return row ? row.value : null;
+  }
+
+  setMeta(key, value) {
+    this.stmtSetMeta.run(key, String(value));
   }
 
   setFeedback(number, text) {

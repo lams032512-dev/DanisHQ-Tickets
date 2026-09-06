@@ -5,6 +5,7 @@ const store = require('../store/ticketStore');
 const logger = require('../utils/logger');
 const webhookService = require('./webhookService');
 const notifyService = require('./notifyService');
+const archiveService = require('./archiveService');
 const embeds = require('../utils/embeds');
 const { sanitizeChannelName } = require('../utils/text');
 
@@ -136,6 +137,7 @@ async function createOrResolveTicket(client, user) {
         }).catch(() => {});
       }
       await refreshHeader(client, ticket);
+      await archiveService.openTicketPost(client, ticket, user);
     } catch {
       // Header recreation is best-effort; webhook still works.
     }
@@ -185,6 +187,8 @@ async function createOrResolveTicket(client, user) {
 
     store.updateTicket(user.id, { headerMessageId: headerMessage.id });
     ticket.headerMessageId = headerMessage.id;
+
+    await archiveService.openTicketPost(client, ticket, user, member);
 
     logger.info(`Created ticket #${ticket.number} (#${channel.name}) for ${user.username}.`);
 

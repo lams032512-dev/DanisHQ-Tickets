@@ -1,10 +1,9 @@
 const { MessageFlags } = require('discord.js');
 
 const store = require('../store/ticketStore');
-const config = require('../config');
 const embeds = require('../utils/embeds');
 const transcriptService = require('./transcriptService');
-const logService = require('./logService');
+const archiveService = require('./archiveService');
 const { isModerator } = require('../utils/permissions');
 const logger = require('../utils/logger');
 
@@ -59,21 +58,14 @@ async function executeClose(interaction, reason = '') {
     }).catch(() => {});
   }
 
-  if (config.transcriptChannelId) {
-    const transcriptChannel = await client.channels.fetch(config.transcriptChannelId).catch(() => null);
-
-    if (transcriptChannel) {
-      await transcriptChannel.send({
-        embeds: [embeds.closeEmbed({ ticket: finalTicket, reason, closedByTag: interaction.user.tag })],
-        files: [transcriptService.toAttachment(finalTicket, true)]
-      }).catch(() => {});
-    }
-  }
-
-  await logService.send(
-    client,
-    embeds.systemEmbed(`Ticket ${embeds.ticketNumberLabel(ticket.number)} closed by ${interaction.user.tag}.`, embeds.Colors.danger)
-  );
+  // The forum archive post doubles as the log entry and the transcript home:
+  // renamed and retagged, then closed out with the staff transcript attached.
+  await archiveService.closeTicketPost(client, finalTicket, {
+    userName: user?.username,
+    reason,
+    closedByTag: interaction.user.tag,
+    attachment: transcriptService.toAttachment(finalTicket, true)
+  });
 
   store.closeTicket(ticket.userId, {
     closedBy: interaction.user.id,

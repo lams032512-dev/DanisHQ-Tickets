@@ -80,6 +80,28 @@ function headerButtons(ticket) {
   );
 }
 
+// Static snapshot of a ticket for its forum archive post. Unlike the live
+// header embed this is never re-rendered, so it reads as an archive cover
+// page; log entries accumulate below it in the same post.
+function caseFileEmbed(ticket, user, member) {
+  return new EmbedBuilder()
+    .setColor(Colors.brand)
+    .setAuthor({
+      name: `${user.username} · ${ticketNumberLabel(ticket.number)}`,
+      iconURL: user.displayAvatarURL({ size: 256 })
+    })
+    .setTitle(`Case ${ticketNumberLabel(ticket.number)}`)
+    .setThumbnail(user.displayAvatarURL({ size: 512 }))
+    .addFields(
+      { name: 'User ID', value: `\`${user.id}\``, inline: true },
+      { name: 'Account created', value: formatRelative(user.createdAt), inline: true },
+      { name: 'Server member', value: member?.joinedAt ? formatRelative(member.joinedAt) : 'No', inline: true },
+      { name: 'Opened', value: formatRelative(ticket.createdAt), inline: true }
+    )
+    .setFooter({ text: `Archive of ticket ${ticketNumberLabel(ticket.number)} · events appear below` })
+    .setTimestamp(toDate(ticket.createdAt));
+}
+
 function claimWarningEmbed(ticket) {
   return new EmbedBuilder()
     .setColor(Colors.warning)
@@ -226,6 +248,7 @@ module.exports = {
   ticketNumberLabel,
   headerEmbed,
   headerButtons,
+  caseFileEmbed,
   claimWarningEmbed,
   claimLockedEmbed,
   staffReplyEmbed,

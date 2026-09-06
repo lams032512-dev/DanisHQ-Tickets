@@ -16,8 +16,7 @@ function optional(name) {
 
 const guildId = optional('GUILD_ID');
 const moderatorRoleId = optional('MODERATOR_ROLE_ID');
-const logChannelId = optional('LOG_CHANNEL_ID');
-const transcriptChannelId = optional('TRANSCRIPT_CHANNEL_ID');
+const archiveForumId = optional('ARCHIVE_FORUM_ID');
 
 // DATA_FILE now only marks where legacy tickets.json lives (for one-time
 // migration) and anchors the data directory; live data goes into DB_FILE.
@@ -32,8 +31,7 @@ module.exports = {
   categoryId: required('CATEGORY_ID'),
   guildId,
   moderatorRoleId,
-  logChannelId,
-  transcriptChannelId,
+  archiveForumId,
   dataDir,
   dbFile: process.env.DB_FILE?.trim()
     ? path.resolve(process.env.DB_FILE.trim())

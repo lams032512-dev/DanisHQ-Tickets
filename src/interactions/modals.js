@@ -2,7 +2,7 @@ const { MessageFlags } = require('discord.js');
 
 const store = require('../store/ticketStore');
 const embeds = require('../utils/embeds');
-const logService = require('../services/logService');
+const archiveService = require('../services/archiveService');
 const closeService = require('../services/closeService');
 
 module.exports = {
@@ -46,13 +46,16 @@ module.exports = {
         components: []
       });
 
-      await logService.send(
+      await archiveService.postTicketEvent(
         interaction.client,
+        record,
         embeds.systemEmbed(
           `New feedback on ticket ${embeds.ticketNumberLabel(number)}:\n> ${text.slice(0, 500)}`,
           embeds.Colors.feedback
         )
       );
+
+      await archiveService.addTagToTicketPost(interaction.client, record, 'Feedback');
 
       return undefined;
     }

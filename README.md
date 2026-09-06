@@ -23,6 +23,7 @@ Discord Mailbot is a lightweight, feature-rich ModMail system built on Discord.j
 
 *   **Claim-Based Workflow:** Prevents overlapping responses by requiring staff to claim a ticket before interacting. Claims are automatically released if the assigned staff member leaves the server.
 *   **Webhook Integration:** Routes user messages natively into support channels using Discord Webhooks, preserving attachments, formatting, and reply contexts.
+*   **Forum Archive:** One forum channel replaces the classic log and transcript channels. Every ticket opens its own archive post that logs claims, notes and closures in real time and receives the staff HTML transcript on close; posts are renamed and retagged (`Closed` / `Deleted`) when the ticket ends, and user feedback lands in the same thread. Global events are collected in a persistent "Server Log" thread.
 *   **Anonymous Replies:** Allows staff to toggle between personal branding and anonymous "Server Staff" responses to maintain privacy or team cohesion.
 *   **HTML Transcripts:** Generates responsive, color-coded HTML transcripts upon ticket closure, distinguishing between user messages, staff replies, and private internal notes.
 *   **Typing Indicators:** Synchronizes typing states between user DMs and staff channels to provide a real-time conversational experience.
@@ -63,14 +64,13 @@ Populate the `.env` file with your Discord credentials and server IDs.
 | :--- | :--- | :--- |
 | `DISCORD_TOKEN` | **Required** | Your Discord Bot Token. |
 | `CATEGORY_ID` | **Required** | The ID of the category where ticket channels will be created. |
+| `ARCHIVE_FORUM_ID` | Optional | ID of a **forum channel** that doubles as ticket log and transcript archive. Each ticket gets its own post; global events (blacklist changes) go to a persistent "Server Log" thread. Tags named `Open`, `Closed`, `Deleted` and `Feedback` are applied automatically when present. |
 | `GUILD_ID` | Optional | Server ID for instant, guild-specific slash command deployment. |
 | `MODERATOR_ROLE_ID` | Optional | Role ID granting staff access to tickets and management commands. |
-| `LOG_CHANNEL_ID` | Optional | Channel ID for system logs, alerts, and closure feedback. |
-| `TRANSCRIPT_CHANNEL_ID` | Optional | Channel ID for automatically archiving generated transcripts. |
 | `DB_FILE` | Optional | Path to the SQLite database file. Defaults to `./data/mailbot.db`. |
 | `DATA_FILE` | Optional | Legacy `tickets.json` location. Used only to anchor the data directory (transcripts) and for one-time migration into SQLite. Defaults to `./data/tickets.json`. |
 
-*Note: The bot requires `Manage Channels`, `Manage Webhooks`, `Manage Roles`, `Manage Messages`, and `Send Messages` permissions in the target category.*
+*Note: The bot requires `Manage Channels`, `Manage Webhooks`, `Manage Roles`, `Manage Messages`, and `Send Messages` permissions in the target category. For the archive forum it additionally needs `Create Forum Posts`, `Manage Threads`, and `Attach Files`.*
 
 ### Storage
 
