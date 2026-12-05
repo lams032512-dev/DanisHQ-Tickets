@@ -61,7 +61,7 @@ async function handleDirectMessage(client, message) {
   if (created) {
     await user.send({
       embeds: [{
-        color: 0x336699,
+        color: 0xE98CB2,
         author: {
           name: 'DANISHQ SUPPORT'
         },
