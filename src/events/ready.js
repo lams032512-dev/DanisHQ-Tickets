@@ -13,7 +13,7 @@ module.exports = {
     logger.info(`Logged in as ${client.user.tag}.`);
 
     client.user.setPresence({
-      activities: [{ type: ActivityType.Watching, name: 'Tickets' }],
+      activities: [{ type: ActivityType.Watching, name: 'Tickets from DanisHQ' }],
       status: 'online'
     });
 
