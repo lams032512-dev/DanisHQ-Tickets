@@ -52,8 +52,13 @@ async function handleDirectMessage(client, message) {
     return;
   }
 
-  const { webhook, ticket } = await ticketService.ensureTicketChannel(client, user);
+ const { webhook, ticket, created } = await ticketService.ensureTicketChannel(client, user);
 
+if (created) {
+  await user.send({
+    content: 'Thanks for contacting Dani\'s HQ support! Your ticket has been created. A staff member will respond as soon as possible. Please describe your issue and include any relevant screenshots.'
+  });
+}
   await webhookService.sendUserMessageToTicket({ webhook, user, message, ticket });
 
   store.addLog(user.id, {
