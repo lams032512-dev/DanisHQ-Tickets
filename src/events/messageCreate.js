@@ -52,11 +52,35 @@ async function handleDirectMessage(client, message) {
     return;
   }
 
- const { webhook, ticket, created } = await ticketService.ensureTicketChannel(client, user);
-
 if (created) {
   await user.send({
-    content: '**Thanks for contacting Dani\'s HQ support! Your ticket has been created. A staff member will respond as soon as possible. Please describe your issue and include any relevant screenshots.**'
+    embeds: [{
+      color: 0x336699,
+      author: {
+        name: "DANISHQ SUPPORT"
+      },
+      title: "Welcome to Dani's HQ Support.",
+      description:
+        "Thanks for reaching out! Your support ticket has been successfully opened, and our team has been notified.",
+      fields: [
+        {
+          name: "💬 WHAT HAPPENS NEXT?",
+          value:
+            "01 · Tell us what you need help with.\n" +
+            "02 · A staff member will review your request.\n" +
+            "03 · You'll receive a reply directly in this DM."
+        },
+        {
+          name: "IMPORTANT",
+          value:
+            "Please keep all relevant information in this DM so our team can assist you efficiently."
+        }
+      ],
+      footer: {
+        text: "DANI'S HQ  ·  SUPPORT TEAM"
+      },
+      timestamp: new Date().toISOString()
+    }]
   });
 }
   await webhookService.sendUserMessageToTicket({ webhook, user, message, ticket });
