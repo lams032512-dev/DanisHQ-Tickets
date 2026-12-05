@@ -141,7 +141,7 @@ function staffReplyEmbed({ senderName, iconURL, content, anonymous }) {
     },
     timestamp: new Date().toISOString()
   };
-},
+}
 
 function noteEmbed(authorName, text, ticket) {
   return new EmbedBuilder()
