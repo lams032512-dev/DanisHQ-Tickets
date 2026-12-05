@@ -56,7 +56,7 @@ async function handleDirectMessage(client, message) {
 
 if (created) {
   await user.send({
-    content: 'Thanks for contacting Dani\'s HQ support! Your ticket has been created. A staff member will respond as soon as possible. Please describe your issue and include any relevant screenshots.'
+    content: '**Thanks for contacting Dani\'s HQ support! Your ticket has been created. A staff member will respond as soon as possible. Please describe your issue and include any relevant screenshots.**'
   });
 }
   await webhookService.sendUserMessageToTicket({ webhook, user, message, ticket });
