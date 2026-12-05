@@ -126,13 +126,13 @@ function claimLockedEmbed(ticket) {
 // In anonymous mode the author line (name + icon) is removed entirely.
 function staffReplyEmbed({ senderName, iconURL, content, anonymous }) {
   return {
-    color: 0x336699,
+    color: 0xE98CB2,
     author: {
-      name: 'DANISHQ SUPPORT'
+      name: 'DanisHQ Support,'
     },
     title: 'Staff Response',
     description:
-      'A message from your support team.\n\n' +
+      '*A message from your support team.*\n\n' +
       `**${anonymous ? 'DANISHQ SUPPORT' : senderName}**\n` +
       (content || '*No text provided.*'),
     thumbnail: iconURL ? { url: iconURL } : undefined,
