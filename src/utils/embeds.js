@@ -124,16 +124,24 @@ function claimLockedEmbed(ticket) {
 
 // No color on purpose: staff replies show without a stripe.
 // In anonymous mode the author line (name + icon) is removed entirely.
-function staffReplyEmbed({ senderName, iconURL, content, anonymous = false }) {
-  const embed = new EmbedBuilder()
-    .setDescription(truncate(content || '*Attachments only*', Limits.description));
-
-  if (!anonymous) {
-    embed.setAuthor({ name: truncate(`Staff · ${senderName}`, Limits.authorName), iconURL: iconURL ?? null });
-  }
-
-  return embed;
-}
+function staffReplyEmbed({ senderName, iconURL, content, anonymous }) {
+  return {
+    color: 0x336699,
+    author: {
+      name: 'DANISHQ SUPPORT'
+    },
+    title: 'Staff Response',
+    description:
+      'A message from your support team.\n\n' +
+      `**${anonymous ? 'DANISHQ SUPPORT' : senderName}**\n` +
+      (content || '*No text provided.*'),
+    thumbnail: iconURL ? { url: iconURL } : undefined,
+    footer: {
+      text: "DANI'S HQ  ·  SUPPORT TEAM"
+    },
+    timestamp: new Date().toISOString()
+  };
+},
 
 function noteEmbed(authorName, text, ticket) {
   return new EmbedBuilder()
