@@ -132,8 +132,8 @@ function staffReplyEmbed({ senderName, iconURL, content, anonymous }) {
     },
     title: 'Staff Response',
     description:
-      '*A message from your support team.*\n\n' +
-      `**${anonymous ? 'DANISHQ SUPPORT' : senderName}**\n` +
+      '*A message from your support agent.*\n\n' +
+      `**${anonymous ? 'Support Agent:' : senderName:}**\n` +
       (content || '*No text provided.*'),
     thumbnail: iconURL ? { url: iconURL } : undefined,
     footer: {
