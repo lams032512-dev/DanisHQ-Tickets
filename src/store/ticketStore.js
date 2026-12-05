@@ -251,7 +251,7 @@ class TicketStore {
       record.guildId ?? null,
       record.number,
       record.claimedBy ?? null,
-      record.      anonymous ? 1 : 0,
+      record.anonymous ? 1 : 0,
       record.headerMessageId ?? null,
       record.forumPostId ?? null,
       record.createdAt,
